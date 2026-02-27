@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arabella Mall – Social Media Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --gold-dim: #8B6914;
+    --dark: #0A0A0F;
+    --dark2: #111118;
+    --dark3: #1A1A26;
+    --dark4: #222235;
+    --text: #E8E4D8;
+    --text-dim: #9E9880;
+    --good: #4CAF8A;
+    --warn: #E8A23A;
+    --bad: #E85A4F;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 50% at 10% 20%, rgba(201,168,76,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 80%, rgba(201,168,76,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 30px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+    animation: fadeDown 0.8s ease forwards;
+  }
+
+  .header-left h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+
+  .header-left p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  .header-badge {
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 12px;
+    padding: 12px 24px;
+    text-align: center;
+  }
+
+  .header-badge .date {
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .header-badge .period {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 2px;
+  }
+
+  /* KPI Row */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .kpi-card {
+    background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.12);
+    border-radius: 16px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.6;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(201,168,76,0.3);
+  }
+
+  .kpi-icon {
+    font-size: 1.6rem;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .kpi-value {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+
+  .kpi-label {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+
+  /* Section heading */
+  .section-title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.3), transparent);
+  }
+
+  /* Two column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .card {
+    background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.1);
+    border-radius: 20px;
+    padding: 28px;
+  }
+
+  /* Bar chart */
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bar-label {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    width: 80px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--dark4);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+    transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+
+  .bar-val {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    width: 60px;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  /* Post type donut */
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 20px;
+  }
+
+  .donut-svg {
+    transform: rotate(-90deg);
+    flex-shrink: 0;
+  }
+
+  .donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .legend-text {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .legend-val {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-right: auto;
+  }
+
+  /* Engagement rate meter */
+  .meter-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .meter-arc {
+    position: relative;
+  }
+
+  .meter-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 20px;
+  }
+
+  .meter-val {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--gold-light);
+  }
+
+  .meter-sub {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  /* Posts table */
+  .posts-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .posts-table th {
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: right;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .posts-table td {
+    font-size: 0.82rem;
+    padding: 12px 14px;
+    text-align: right;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    vertical-align: middle;
+  }
+
+  .posts-table tr:hover td {
+    background: rgba(201,168,76,0.03);
+  }
+
+  .post-type-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
+  .badge-video {
+    background: rgba(201,168,76,0.15);
+    color: var(--gold);
+  }
+
+  .badge-image {
+    background: rgba(76,175,138,0.12);
+    color: var(--good);
+  }
+
+  .rank-1 { color: var(--gold-light); font-weight: 900; }
+  .rank-2 { color: var(--text); font-weight: 700; }
+  .rank-3 { color: var(--text-dim); }
+
+  /* Verdict card */
+  .verdict-card {
+    background: var(--dark3);
+    border-radius: 20px;
+    padding: 32px 40px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(201,168,76,0.15);
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    animation: fadeUp 0.8s 0.4s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .verdict-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 0% 50%, rgba(201,168,76,0.06), transparent);
+  }
+
+  .verdict-icon {
+    font-size: 4rem;
+    flex-shrink: 0;
+  }
+
+  .verdict-title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .verdict-body {
+    color: var(--text-dim);
+    font-size: 0.88rem;
+    line-height: 1.8;
+  }
+
+  .verdict-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .pill {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pill-good { background: rgba(76,175,138,0.15); color: var(--good); border: 1px solid rgba(76,175,138,0.25); }
+  .pill-warn { background: rgba(232,162,58,0.15); color: var(--warn); border: 1px solid rgba(232,162,58,0.25); }
+  .pill-bad  { background: rgba(232,90,79,0.15);  color: var(--bad);  border: 1px solid rgba(232,90,79,0.25);  }
+
+  .mini-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex-shrink: 0;
+    min-width: 160px;
+  }
+
+  .mini-stat {
+    text-align: center;
+    background: var(--dark4);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .mini-stat-val {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+  }
+
+  .mini-stat-label {
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .sparkline-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 40px;
+    margin-top: 8px;
+  }
+
+  .spark-bar {
+    flex: 1;
+    background: linear-gradient(to top, var(--gold-dim), var(--gold));
+    border-radius: 3px 3px 0 0;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .spark-bar:hover { opacity: 1; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .container { padding: 20px 16px; }
+
+    .header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .header-left h1 { font-size: 1.7rem; }
+    .header-left p { font-size: 0.78rem; }
+    .header-badge { width: 100%; }
+
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-grid .kpi-card:last-child {
+      grid-column: span 2;
+    }
+
+    .kpi-value { font-size: 1.6rem; }
+    .kpi-label { font-size: 0.68rem; }
+
+    .two-col,
+    .three-col {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .card { padding: 18px 16px; }
+
+    .bar-label { width: 68px; font-size: 0.66rem; }
+    .bar-val { width: 48px; font-size: 0.72rem; }
+
+    /* Posts table — scroll horizontally */
+    .posts-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+    }
+
+    .posts-table { min-width: 520px; }
+    .posts-table th,
+    .posts-table td { padding: 10px 10px; font-size: 0.75rem; }
+
+    /* Verdict card */
+    .verdict-card {
+      flex-direction: column;
+      padding: 22px 18px;
+      gap: 20px;
+    }
+
+    .verdict-icon { font-size: 2.6rem; }
+    .verdict-title { font-size: 1.1rem; }
+    .verdict-body { font-size: 0.82rem; }
+
+    .mini-stats {
+      flex-direction: row;
+      min-width: unset;
+      width: 100%;
+      gap: 10px;
+    }
+
+    .mini-stat { flex: 1; padding: 10px 8px; }
+    .mini-stat-val { font-size: 1.1rem; }
+
+    .section-title { font-size: 0.82rem; letter-spacing: 1px; }
+  }
+
+  @media (max-width: 400px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .kpi-grid .kpi-card:last-child { grid-column: span 2; }
+    .verdict-pills { gap: 7px; }
+    .pill { font-size: 0.68rem; padding: 4px 10px; }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fillBar {
+    from { width: 0; }
+  }
+
+  .bar-fill { animation: fillBar 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  .logo-mark {
+    width: 46px;
+    height: 46px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    margin-left: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div style="display:flex;align-items:center;">
+      <div class="logo-mark">🏛️</div>
+      <div class="header-left">
+        <h1>Arabella Mall</h1>
+        <p>تقرير أداء وسائل التواصل الاجتماعي – Facebook</p>
+      </div>
+    </div>
+    <div class="header-badge">
+      <div class="date">📅 الفترة الزمنية</div>
+      <div class="period">فبراير – فبراير ٢٠٢٦</div>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="section-title">المؤشرات الرئيسية</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-icon">👁️</span>
+      <div class="kpi-value">9,335</div>
+      <div class="kpi-label">إجمالي المشاهدات</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-icon">📡</span>
+      <div class="kpi-value">6,107</div>
+      <div class="kpi-label">إجمالي الوصول</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-icon">💬</span>
+      <div class="kpi-value">263</div>
+      <div class="kpi-label">إجمالي التفاعلات والتعليقات والمشاركات</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-icon">🎬</span>
+      <div class="kpi-value">4</div>
+      <div class="kpi-label">فيديوهات (Reels)</div>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-icon">🖼️</span>
+      <div class="kpi-value">9</div>
+      <div class="kpi-label">منشورات صور</div>
+    </div>
+  </div>
+
+  <!-- ROW 2 -->
+  <div class="two-col">
+
+    <!-- Views per post bar chart -->
+    <div class="card">
+      <div class="section-title">المشاهدات لكل منشور</div>
+      <div class="bar-chart">
+        <!-- sorted top posts -->
+        <div class="bar-row">
+          <div class="bar-label">٢٠٢٦/٠٢/١٦ 🎬</div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%"></div></div>
+          <div class="bar-val rank-1">2,848</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">٢٠٢٦/٠٢/٠٤ 🖼️</div>
+          <div class="bar-track"><div class="bar-fill" style="width:44.6%"></div></div>
+          <div class="bar-val rank-2">1,269</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">٢٠٢٦/٠٢/٠٧ 🖼️</div>
+          <div class="bar-track"><div class="bar-fill" style="width:42.1%"></div></div>
+          <div class="bar-val rank-2">1,199</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">٢٠٢٦/٠٢/٢١ 🎬</div>
+          <div class="bar-track"><div class="bar-fill" style="width:30.2%"></div></div>
+          <div class="bar-val rank-3">859</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">٢٠٢٦/٠٢/٠٢ 🎬</div>
+          <div class="bar-track"><div class="bar-fill" style="width:15.7%"></div></div>
+          <div class="bar-val rank-3">448</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">٢٠٢٦/٠٢/٢٣ 🖼️</div>
+          <div class="bar-track"><div class="bar-fill" style="width:26.1%"></div></div>
+          <div class="bar-val rank-3">744</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">٢٠٢٦/٠٢/٠٩ 🖼️</div>
+          <div class="bar-track"><div class="bar-fill" style="width:23.0%"></div></div>
+          <div class="bar-val rank-3">656</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">٢٠٢٦/٠٢/١٧ 🖼️</div>
+          <div class="bar-track"><div class="bar-fill" style="width:12.0%"></div></div>
+          <div class="bar-val rank-3">342</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Engagement breakdown -->
+    <div class="card">
+      <div class="section-title">تفاصيل التفاعل</div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-label">تفاعلات ❤️</div>
+          <div class="bar-track"><div class="bar-fill" style="width:100%; background: linear-gradient(90deg,#8B1414,#E85A4F)"></div></div>
+          <div class="bar-val" style="color:#E85A4F">176</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">مشاركات 🔁</div>
+          <div class="bar-track"><div class="bar-fill" style="width:63.6%; background: linear-gradient(90deg,#0D5E3A,#4CAF8A)"></div></div>
+          <div class="bar-val" style="color:#4CAF8A">112</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">تعليقات 💬</div>
+          <div class="bar-track"><div class="bar-fill" style="width:13%; background: linear-gradient(90deg,#3A4A8B,#6B8AE8)"></div></div>
+          <div class="bar-val" style="color:#6B8AE8">23</div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">نقرات 🖱️</div>
+          <div class="bar-track"><div class="bar-fill" style="width:79%; background: linear-gradient(90deg,var(--gold-dim),var(--gold))"></div></div>
+          <div class="bar-val" style="color:var(--gold)">207</div>
+        </div>
+      </div>
+
+      <div style="margin-top:28px;">
+        <div class="section-title">متوسط الوصول لكل منشور</div>
+        <div style="font-family:'Tajawal',sans-serif;font-size:2.8rem;font-weight:900;color:var(--gold-light);text-align:center;padding:10px 0;">
+          469
+        </div>
+        <div style="text-align:center;color:var(--text-dim);font-size:0.8rem;">متوسط الوصول / المنشور الواحد</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3 -->
+  <div class="three-col">
+
+    <!-- Video performance -->
+    <div class="card">
+      <div class="section-title">أداء الفيديو (Reels)</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="background:var(--dark4);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:0.7rem;color:var(--text-dim);">إجمالي مشاهدات ٣ ثوانٍ</div>
+            <div style="font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:900;color:var(--gold-light);">1,259</div>
+          </div>
+          <span style="font-size:2rem;">⏱️</span>
+        </div>
+        <div style="background:var(--dark4);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:0.7rem;color:var(--text-dim);">إجمالي مشاهدات دقيقة</div>
+            <div style="font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:900;color:var(--gold-light);">0</div>
+          </div>
+          <span style="font-size:2rem;">📺</span>
+        </div>
+        <div style="background:var(--dark4);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:0.7rem;color:var(--text-dim);">إجمالي ثواني المشاهدة</div>
+            <div style="font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:900;color:var(--gold-light);">17,877</div>
+          </div>
+          <span style="font-size:2rem;">🕐</span>
+        </div>
+        <div style="background:var(--dark4);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:0.7rem;color:var(--text-dim);">متوسط وقت المشاهدة</div>
+            <div style="font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:900;color:var(--gold-light);">~4.5 ث</div>
+          </div>
+          <span style="font-size:2rem;">⚡</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post type donut -->
+    <div class="card">
+      <div class="section-title">توزيع أنواع المنشورات</div>
+      <div class="donut-wrap" style="flex-direction:column;gap:16px;">
+        <svg class="donut-svg" width="160" height="160" viewBox="0 0 36 36">
+          <!-- bg circle -->
+          <circle cx="18" cy="18" r="14" fill="none" stroke="#1A1A26" stroke-width="6"/>
+          <!-- videos 30.8% = 34.7 of 112.6 -->
+          <circle cx="18" cy="18" r="14" fill="none" stroke="#C9A84C" stroke-width="6"
+            stroke-dasharray="27 100" stroke-linecap="round"/>
+          <!-- images 69.2% = 77.9 -->
+          <circle cx="18" cy="18" r="14" fill="none" stroke="#4CAF8A" stroke-width="6"
+            stroke-dasharray="62 100" stroke-linecap="round" stroke-dashoffset="-27"/>
+          <!-- center text (not rotated) -->
+        </svg>
+        <div style="text-align:center;margin-top:-10px;">
+          <div style="font-family:'Tajawal',sans-serif;font-size:0.85rem;font-weight:700;color:var(--text);">13 منشور إجمالاً</div>
+        </div>
+        <div class="donut-legend" style="width:100%;">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#C9A84C;"></div>
+            <div class="legend-text">فيديوهات (Reels)</div>
+            <div class="legend-val" style="margin-right:auto;margin-left:0;font-weight:700;color:#C9A84C;">4 <span style="font-size:0.7rem;color:var(--text-dim);">30.8%</span></div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#4CAF8A;"></div>
+            <div class="legend-text">صور</div>
+            <div class="legend-val" style="margin-right:auto;margin-left:0;font-weight:700;color:#4CAF8A;">9 <span style="font-size:0.7rem;color:var(--text-dim);">69.2%</span></div>
+          </div>
+        </div>
+
+        <div style="width:100%;background:var(--dark4);border-radius:12px;padding:14px;text-align:center;">
+          <div style="font-size:0.7rem;color:var(--text-dim);">متوسط مشاهدات الفيديو</div>
+          <div style="font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:900;color:var(--gold-light);">1,051</div>
+          <div style="font-size:0.7rem;color:var(--text-dim);margin-top:2px;">مقارنةً بـ 660 للصور</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Engagement rate -->
+    <div class="card" style="display:flex;flex-direction:column;gap:16px;">
+      <div class="section-title">معدل التفاعل</div>
+
+      <div style="text-align:center;background:var(--dark4);border-radius:14px;padding:24px;">
+        <div style="font-size:0.75rem;color:var(--text-dim);margin-bottom:4px;">معدل التفاعل الإجمالي</div>
+        <div style="font-family:'Tajawal',sans-serif;font-size:3rem;font-weight:900;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">2.82%</div>
+        <div style="font-size:0.72rem;color:var(--text-dim);">(التفاعلات ÷ الوصول)</div>
+      </div>
+
+      <div style="background:var(--dark4);border-radius:14px;padding:16px;">
+        <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:8px;">أعلى معدل تفاعل – منشور واحد</div>
+        <div style="font-family:'Tajawal',sans-serif;font-size:1.5rem;font-weight:900;color:var(--gold-light);">3.81%</div>
+        <div style="font-size:0.7rem;color:var(--text-dim);">فيديو ١٦ فبراير (75 تفاعل / 1,969 وصول)</div>
+      </div>
+
+      <div style="background:var(--dark4);border-radius:14px;padding:16px;">
+        <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:4px;">نقرات على الروابط</div>
+        <div style="font-family:'Tajawal',sans-serif;font-size:1.5rem;font-weight:900;color:var(--good);">207 نقرة</div>
+        <div style="font-size:0.7rem;color:var(--text-dim);">بمتوسط 15.9 / منشور</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP POSTS TABLE -->
+  <div class="card" style="margin-bottom:24px; animation: fadeUp 0.8s 0.35s ease both;">
+    <div class="section-title">أفضل المنشورات أداءً</div>
+    <div class="posts-table-wrap"><table class="posts-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>تاريخ النشر</th>
+          <th>النوع</th>
+          <th>المشاهدات</th>
+          <th>الوصول</th>
+          <th>التفاعلات الكلية</th>
+          <th>المشاركات</th>
+          <th>النقرات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="rank-1">🥇</td>
+          <td>١٦ فبراير ٢٠٢٦</td>
+          <td><span class="post-type-badge badge-video">🎬 فيديو</span></td>
+          <td class="rank-1">2,848</td>
+          <td>1,969</td>
+          <td class="rank-1">75</td>
+          <td>15</td>
+          <td>60</td>
+        </tr>
+        <tr>
+          <td class="rank-2">🥈</td>
+          <td>٤ فبراير ٢٠٢٦</td>
+          <td><span class="post-type-badge badge-image">🖼️ صورة</span></td>
+          <td>1,269</td>
+          <td>831</td>
+          <td>5</td>
+          <td>1</td>
+          <td>26</td>
+        </tr>
+        <tr>
+          <td class="rank-2">🥉</td>
+          <td>٧ فبراير ٢٠٢٦</td>
+          <td><span class="post-type-badge badge-image">🖼️ صورة</span></td>
+          <td>1,199</td>
+          <td>707</td>
+          <td>64</td>
+          <td>60</td>
+          <td>8</td>
+        </tr>
+        <tr>
+          <td class="rank-3">4</td>
+          <td>٢١ فبراير ٢٠٢٦</td>
+          <td><span class="post-type-badge badge-video">🎬 فيديو</span></td>
+          <td>859</td>
+          <td>847</td>
+          <td>16</td>
+          <td>0</td>
+          <td>32</td>
+        </tr>
+        <tr>
+          <td class="rank-3">5</td>
+          <td>٢٣ فبراير ٢٠٢٦</td>
+          <td><span class="post-type-badge badge-image">🖼️ صورة</span></td>
+          <td>744</td>
+          <td>436</td>
+          <td>9</td>
+          <td>1</td>
+          <td>42</td>
+        </tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <!-- VERDICT -->
+  <div class="verdict-card">
+    <div class="verdict-icon">📊</div>
+    <div style="flex:1;position:relative;z-index:1;">
+      <div class="verdict-title" style="color:var(--warn);">النتيجة: أداء متوسط مع إمكانية تحسين واضحة</div>
+      <div class="verdict-body">
+        الأرقام دي مش سيئة، لكنها ليست قوية كمان. الوصول محدود (متوسط 469/منشور) . الفيديوهات بتأدي أحسن بكتير من الصور — أعلى منشور (فيديو ١٦ فبراير) جاب تقريباً ٣٠٪ من إجمالي مشاهدات الشهر كله.
+      </div>
+      <div class="verdict-pills">
+        <span class="pill pill-good">✅ الفيديو يؤدي ممتاز</span>
+        <span class="pill pill-good">✅ نقرات معقولة على الروابط</span>
+        <span class="pill pill-warn">⚠️ وصول الصور منخفض</span>
+        <span class="pill pill-warn">⚠️ تعليقات قليلة جداً (23 فقط)</span>
+      </div>
+    </div>
+    <div class="mini-stats" style="position:relative;z-index:1;">
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color:var(--warn);">متوسط</div>
+        <div class="mini-stat-label">التقييم العام</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color:var(--good);">↑ فيديو</div>
+        <div class="mini-stat-label">يركز عليه أكتر</div>
+      </div>
+      <div class="mini-stat">
+        <div class="mini-stat-val" style="color:var(--bad);">↓ صور</div>
+        <div class="mini-stat-label">يحتاج تطوير</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div style="text-align:center;color:var(--text-dim);font-size:0.72rem;padding:16px 0;border-top:1px solid rgba(201,168,76,0.1);">
+    Arabella Mall · Facebook Analytics Report · Jan–Feb 2026 · 13 Posts
+  </div>
+
+</div>
+</body>
+</html>
